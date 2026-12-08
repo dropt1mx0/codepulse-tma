@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+frontend/public/pyodide/
+e2e/screenshots/99_failure.png
+e2e/screenshots_v2/99_failure.png
+.DS_Store
+*.log

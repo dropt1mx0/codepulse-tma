@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #f6f4ee;
+  --bg-surface: #ffffff;
+  --bg-code: #121620;
+  --ink-primary: #111827;
+  --ink-secondary: #4b5563;
+  --accent-cobalt: #2563eb;
+  --accent-cobalt-deep: #1d4ed8;
+  --accent-emerald: #10b981;
+  --accent-emerald-deep: #059669;
+  --accent-crimson: #ef4444;
+  --accent-crimson-deep: #dc2626;
+  --accent-amber: #f59e0b;
+  --accent-amber-deep: #d97706;
+  --border-stone: #e5e0d5;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #0e131d;
+  color: var(--ink-primary);
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: "Rubik", "IBM Plex Sans", sans-serif;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.tactile-btn {
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+.tactile-btn:active:not(:disabled) {
+  transform: translateY(2px);
+}

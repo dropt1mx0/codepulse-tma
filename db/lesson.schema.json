@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codepulse.tma/schemas/lesson.schema.json",
+  "title": "LessonContentV2",
+  "description": "5-step progression schema: theory -> quiz -> tap_to_fill -> bug_fix -> code_slot",
+  "type": "object",
+  "required": ["version", "steps"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "type": "integer", "const": 2 },
+    "summary": { "type": "string", "maxLength": 240 },
+    "steps": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 7,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/theoryStep" },
+          { "$ref": "#/$defs/quizStep" },
+          { "$ref": "#/$defs/tapToFillStep" },
+          { "$ref": "#/$defs/bugFixStep" },
+          { "$ref": "#/$defs/codeSlotStep" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "theoryStep": {
+      "type": "object",
+      "required": ["id", "type", "title", "body", "codeExample", "codeBreakdown"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "const": "theory" },
+        "title": { "type": "string", "maxLength": 120 },
+        "body": { "type": "string", "maxLength": 450 },
+        "codeExample": { "type": "string" },
+        "boilerplateLines": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1 }
+        },
+        "codeBreakdown": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["token", "role", "explanation"],
+            "additionalProperties": false,
+            "properties": {
+              "token": { "type": "string" },
+              "role": { "type": "string" },
+              "explanation": { "type": "string" }
+            }
+          }
+        },
+        "tip": { "type": "string", "maxLength": 240 }
+      }
+    },
+    "quizStep": {
+      "type": "object",
+      "required": ["id", "type", "prompt", "options", "correctOptionId", "explanation"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "const": "quiz" },
+        "prompt": { "type": "string" },
+        "codeSnippet": { "type": "string" },
+        "options": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": ["id", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "isCode": { "type": "boolean" }
+            }
+          }
+        },
+        "correctOptionId": { "type": "string" },
+        "explanation": { "type": "string" }
+      }
+    },
+    "tapToFillStep": {
+      "type": "object",
+      "required": ["id", "type", "prompt", "template", "slots", "tokenBank", "solution", "explanation"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "const": "tap_to_fill" },
+        "prompt": { "type": "string" },
+        "template": { "type": "string" },
+        "slots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "placeholder"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "placeholder": { "type": "string" }
+            }
+          }
+        },
+        "tokenBank": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "value", "isTrap"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "value": { "type": "string" },
+              "isTrap": { "type": "boolean" }
+            }
+          }
+        },
+        "solution": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "explanation": { "type": "string" }
+      }
+    },
+    "bugFixStep": {
+      "type": "object",
+      "required": ["id", "type", "prompt", "bugDescription", "template", "slots", "tests"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "const": "bug_fix" },
+        "prompt": { "type": "string" },
+        "bugDescription": { "type": "string" },
+        "hint": { "type": "string" },
+        "template": { "type": "string" },
+        "slots": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/codeSlotDef" }
+        },
+        "constraints": { "$ref": "#/$defs/constraintsDef" },
+        "tests": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/testCaseDef" }
+        }
+      }
+    },
+    "codeSlotStep": {
+      "type": "object",
+      "required": ["id", "type", "prompt", "template", "slots", "tests"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "const": "code_slot" },
+        "prompt": { "type": "string" },
+        "hint": { "type": "string" },
+        "template": { "type": "string" },
+        "slots": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": { "$ref": "#/$defs/codeSlotDef" }
+        },
+        "constraints": { "$ref": "#/$defs/constraintsDef" },
+        "tests": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/testCaseDef" }
+        }
+      }
+    },
+    "codeSlotDef": {
+      "type": "object",
+      "required": ["id", "placeholder"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "placeholder": { "type": "string" },
+        "initialValue": { "type": "string" },
+        "multiline": { "type": "boolean" }
+      }
+    },
+    "constraintsDef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "required_tokens": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "required_ast": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "forbidden_patterns": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "message": { "type": "string" }
+      }
+    },
+    "testCaseDef": {
+      "type": "object",
+      "required": ["id", "inputDisplay", "expectedDisplay", "harnessCode"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "isHidden": { "type": "boolean" },
+        "inputDisplay": { "type": "string" },
+        "expectedDisplay": { "type": "string" },
+        "harnessCode": { "type": "string" }
+      }
+    }
+  }
+}

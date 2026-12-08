@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: codepulse-postgres
+    environment:
+      POSTGRES_USER: codepulse
+      POSTGRES_PASSWORD: codepulse_dev_password
+      POSTGRES_DB: codepulse
+    ports:
+      - "5434:5432"
+    volumes:
+      - codepulse_pg_data:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U codepulse -d codepulse"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: valkey/valkey:8-alpine
+    container_name: codepulse-redis
+    ports:
+      - "6381:6379"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  codepulse_pg_data:
